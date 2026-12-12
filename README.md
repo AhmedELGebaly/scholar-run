@@ -1,5 +1,7 @@
 # Scholar Run · رحلة المنحة
 
+Live: https://scholar-run.pages.dev · Also on the Simsim scholarships site at /play/
+
 A tiny one button runner game. Jump over the paperwork, catch your visa, fly abroad and graduate.
 
 Plain HTML, CSS and JavaScript. No build step, no dependencies.
