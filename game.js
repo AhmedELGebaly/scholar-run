@@ -28,18 +28,26 @@
   const COYOTE = 0.08, BUFFER = 0.11;
 
   // journey (meters inside one lap)
-  const LAP_M = 520;
-  const FLIGHT_START = 170, FLIGHT_END = 235;
+  const LAP_M = 680;
+  const FLIGHT_START = 360, FLIGHT_END = 425;
   const MILESTONES = [
-    { m: 0, key: 'home' },
-    { m: 55, key: 'ielts' },
-    { m: 115, key: 'offer' },
+    { m: 0, key: 'lv_ielts' },
+    { m: 70, key: 'lv_ps' },
+    { m: 150, key: 'lv_lor' },
+    { m: 220, key: 'lv_papers' },
+    { m: 290, key: 'lv_submit' },
+    { m: 345, key: 'offer' },
     { m: FLIGHT_START, key: 'visa' },
     { m: FLIGHT_END, key: 'landed' },
-    { m: 330, key: 'exams' },
-    { m: 420, key: 'grad' },
+    { m: 500, key: 'exams' },
+    { m: 580, key: 'grad' },
     { m: LAP_M, key: 'lapEnd' },
   ];
+  const CONTENT = window.SR_CONTENT;
+  const LV = CONTENT.levels;
+  const LV_ORDER = CONTENT.order;
+  const SITE = (params.get('site') || 'https://scholarships-site-drf.pages.dev').replace(/\/$/, '');
+  const AUTOSTART = params.get('autostart') === '1';
 
   // ---------------------------------------------------------------- text
   const T = {
@@ -47,7 +55,7 @@
       docTitle: 'Scholar Run · رحلة المنحة',
       title: 'Scholar Run',
       tagline: 'Run from your first application to graduation day.',
-      howto: 'Jump over the paperwork, stay low under high paper planes, grab coins and the scholarship shield.',
+      howto: 'Collect the right cards for each application paper, dodge the wrong ones, and jump or stay low to answer. Watch out for the paperwork piles!',
       lgDanger: 'Avoid', lgCoin: 'Collect', lgShield: 'Saves you once',
       startCta: COARSE ? 'Tap to run' : 'Press Space or tap to run',
       bestShort: 'Best',
@@ -61,13 +69,18 @@
       s_home: 'Home', s_ielts: 'IELTS', s_offer: 'Offer letter', s_visa: 'Visa', s_landed: 'Landing',
       s_exams: 'Exams', s_grad: 'Graduation', deg2: 'Master’s', deg3: 'PhD', deg4: 'Professor',
       nextShort: 'Next: {name} · {m} m', copyFail: 'Copy the link from the address bar',
+      s_lv_ielts: 'IELTS', s_lv_ps: 'Personal statement', s_lv_lor: 'Recommendations', s_lv_papers: 'Papers', s_lv_submit: 'Submit',
+      lvFirst: '{e} First paper: {name}', lvToast: '{e} Next paper: {name}', deadline: '⏰ Deadline · {m} m',
+      offerLate: 'Late! The next round took you. Don’t be late again', jumpFor: 'Jump', stayFor: 'Stay low',
+      correct: 'Right! +50 and a shield', correctNoShield: 'Right! +50', wrongAns: 'Not quite.', folderLbl: 'Your application',
+      tipNext: 'Remember next time · {name}', readGuide: 'Read the full guide', guidesAll: 'All application guides',
       phew: 'Phew!', saved: 'Saved!', shield: 'Scholarship shield!', stayLow: 'Stay low!',
       stDist: 'meters', stCoins: 'coins', stReached: 'reached',
       newBest: 'New best!', shortOf: '{n} short of your best',
       again: 'Run again', share: 'Share', againHint: COARSE ? 'or tap anywhere' : 'or press Space',
       paused: 'Paused', resume: COARSE ? 'Tap to continue' : 'Press Space to continue',
       madeBy: 'A tiny game by Emonovo',
-      shareText: 'I scored {n} in Scholar Run and reached {r}. Can you beat me?',
+      shareText: 'I scored {n} in Scholar Run, reached {r} and completed {f} of 5 application papers. Can you beat me?',
       copied: 'Link copied!',
       switchLang: 'العربية', sound: 'Sound', pause: 'Pause',
       lines: [
@@ -82,7 +95,7 @@
       docTitle: 'رحلة المنحة · Scholar Run',
       title: 'رحلة المنحة',
       tagline: 'اجري من أول ورقة تقديم لحد يوم التخرج',
-      howto: 'اقفز فوق الورق، وخليك على الأرض تحت الطيارات الورق العالية، ولم العملات ودرع المنحة.',
+      howto: 'لم الكروت الصح لكل ورقة في التقديم، وابعد عن الغلط، واقفز أو خليك تحت عشان تجاوب. وخلي بالك من كوم الورق!',
       lgDanger: 'ابعد عنه', lgCoin: 'لمّه', lgShield: 'بيحميك مرة',
       startCta: COARSE ? 'المس الشاشة وابدأ' : 'دوس مسافة أو المس الشاشة',
       bestShort: 'أحسن نتيجة',
@@ -96,13 +109,18 @@
       s_home: 'البيت', s_ielts: 'الآيلتس', s_offer: 'القبول', s_visa: 'الفيزا', s_landed: 'الوصول',
       s_exams: 'الامتحانات', s_grad: 'التخرج', deg2: 'الماجستير', deg3: 'الدكتوراه', deg4: 'البروفيسور',
       nextShort: 'الجاي: {name} · {m} متر', copyFail: 'انسخ اللينك من شريط العنوان',
+      s_lv_ielts: 'الآيلتس', s_lv_ps: 'خطاب الدافع', s_lv_lor: 'خطابات التوصية', s_lv_papers: 'الأوراق', s_lv_submit: 'التقديم',
+      lvFirst: '{e} أول ورقة: {name}', lvToast: '{e} الورقة الجاية: {name}', deadline: '⏰ الديدلاين · {m} متر',
+      offerLate: 'اتأخرت! بس الدورة اللي بعدها قبلتك، متتأخرش تاني', jumpFor: 'اقفز', stayFor: 'خليك تحت',
+      correct: 'صح! +50 ودرع حماية', correctNoShield: 'صح! +50', wrongAns: 'مش بالظبط.', folderLbl: 'ملف التقديم بتاعك',
+      tipNext: 'افتكر المرة الجاية · {name}', readGuide: 'اقرا الدليل كامل', guidesAll: 'كل أدلة التقديم',
       phew: 'فلتت!', saved: 'الدرع نجّاك!', shield: 'درع المنحة!', stayLow: 'خليك تحت!',
       stDist: 'متر', stCoins: 'عملة', stReached: 'وصلت لحد',
       newBest: 'رقم قياسي جديد!', shortOf: 'فاضلك {n} وتكسر رقمك',
       again: 'جري تاني', share: 'شارك', againHint: COARSE ? 'أو المس أي مكان' : 'أو دوس مسافة',
       paused: 'استراحة', resume: COARSE ? 'المس الشاشة وكمل' : 'دوس مسافة وكمل',
       madeBy: 'لعبة صغيرة من Emonovo',
-      shareText: 'جبت {n} نقطة في رحلة المنحة ووصلت لمرحلة {r}. تقدر تغلبني؟',
+      shareText: 'جبت {n} نقطة في رحلة المنحة، ووصلت لمرحلة {r}، وكملت {f} من 5 ورق تقديم. تقدر تغلبني؟',
       copied: 'اتنسخ اللينك!',
       switchLang: 'English', sound: 'الصوت', pause: 'إيقاف',
       lines: [
@@ -184,6 +202,10 @@
     takeoff() { audio.noise(1.1, 0.12, 400); audio.tone(120, 420, 1.0, 'sawtooth', 0.04); },
     boom() { audio.noise(0.4, 0.08, 300); },
     land() { audio.noise(0.06, 0.08, 1200); },
+    card() { audio.tone(660, 990, 0.09, 'sine', 0.14); audio.tone(1320, 1320, 0.12, 'sine', 0.09, 0.07); },
+    decoy() { audio.tone(190, 120, 0.18, 'square', 0.08); audio.noise(0.12, 0.08, 300); },
+    right() { [659, 784, 988].forEach((f, i) => audio.tone(f, f, 0.12, 'triangle', 0.1, i * 0.07)); },
+    wrong() { audio.tone(300, 180, 0.3, 'triangle', 0.1); },
   };
 
   // ---------------------------------------------------------------- sprites
@@ -191,7 +213,7 @@
   const PAL = {
     C: '#262a4f', Y: '#ffd23f', H: '#3a2418', S: '#e0a57a', E: '#141833', T: '#1fbfae', t: '#169c8e',
     B: '#ff9f43', b: '#d9772b', P: '#3b4a99', O: '#f5f5f5', W: '#ffffff', R: '#ff4d5e', D: '#232a52',
-    L: '#e9edf7', G: '#ffd23f', g: '#e8a317', N: '#3d7bff', n: '#2a5bd1', X: '#ff4d5e',
+    L: '#e9edf7', G: '#ffd23f', g: '#e8a317', N: '#3d7bff', n: '#2a5bd1', X: '#ff4d5e', Q: '#c3c7e0',
   };
   function makeSprite(rows, outline = true) {
     const h = rows.length, w = Math.max(...rows.map((r) => r.length));
@@ -353,6 +375,31 @@
     ]),
   };
 
+  // 9x9 icons for application cards (white on the level color; grey on decoys)
+  const ICON_ROWS = {
+    headphones: ['..WWWWW..', '.W.....W.', 'W.......W', 'W.......W', 'WW.....WW', 'WWW...WWW', 'WWW...WWW', '.W.....W.'],
+    book: ['WWWW.WWWW', 'W..W.W..W', 'WWWW.WWWW', 'W..W.W..W', 'WWWW.WWWW', 'W..WWW..W', 'WWWW.WWWW'],
+    pen: ['.......WW', '......WWW', '.....WWW.', '....WWW..', '...WWW...', '..WWW....', '.WWW.....', '.WW......', 'W........'],
+    bubble: ['.WWWWWWW.', 'WWWWWWWWW', 'WW.W.W.WW', 'WWWWWWWWW', '.WWWWWWW.', '..WW.....', '.WW......', '.W.......'],
+    heart: ['.WW...WW.', 'WWWW.WWWW', 'WWWWWWWWW', 'WWWWWWWWW', '.WWWWWWW.', '..WWWWW..', '...WWW...', '....W....'],
+    flag: ['W........', 'WWWWWWW..', 'WWWWWWWW.', 'WWWWWWW..', 'WWWWWW...', 'W........', 'W........', 'W........'],
+    key: ['.WWW.....', 'W...W....', 'W...WWWWW', 'W...W.W.W', '.WWW..W.W'],
+    person: ['...WWW...', '..WWWWW..', '..WWWWW..', '...WWW...', '.........', '.WWWWWWW.', 'WWWWWWWWW', 'WWWWWWWWW'],
+    clock: ['..WWWWW..', '.W..W..W.', 'W...W...W', 'W...W...W', 'W...WWW.W', 'W.......W', '.W.....W.', '..WWWWW..'],
+    envelope: ['WWWWWWWWW', 'WW.....WW', 'W.W...W.W', 'W..W.W..W', 'W...W...W', 'W.......W', 'WWWWWWWWW'],
+    doc: ['.WWWWW...', '.W...WW..', '.W.WW.WW.', '.W.....W.', '.W.WWW.W.', '.W.....W.', '.W.WWW.W.', '.WWWWWWW.'],
+    check: ['.WWWWWWW.', '.W.....W.', '.W....WW.', '.W...W.W.', '.WW.W..W.', '.W.W...W.', '.W.....W.', '.WWWWWWW.'],
+    passport: ['.WWWWWWW.', '.W.....W.', '.W.WWW.W.', '.W.W.W.W.', '.W.WWW.W.', '.W.....W.', '.W.WWW.W.', '.WWWWWWW.'],
+    copy: ['WWWWW....', 'W...W....', 'W.WWWWWW.', 'W.W....W.', 'WWW....W.', '..W....W.', '..W....W.', '..WWWWWW.'],
+    crown: ['W...W...W', 'WW.WWW.WW', 'WWWWWWWWW', 'WWWWWWWWW', 'WWWWWWWWW', '.........', 'WWWWWWWWW'],
+    question: ['..WWWWW..', '.WW...WW.', '.....WW..', '....WW...', '...WW....', '...WW....', '.........', '...WW....'],
+  };
+  const ICONS = {}, ICONS_DIM = {};
+  for (const k in ICON_ROWS) {
+    ICONS[k] = makeSprite(ICON_ROWS[k], false);
+    ICONS_DIM[k] = makeSprite(ICON_ROWS[k].map((r) => r.replace(/W/g, 'Q')), false);
+  }
+
   // obstacle kinds. fs = own flying speed toward the player
   const KINDS = {
     small: { spr: 'stack', fs: 0, inset: 4 },
@@ -393,6 +440,7 @@
   let dist, prevDist, speed, runTime;
   let py, prevPy, vy, onGround, coyote, jumpBuf, jumpAge, cutDone, squash;
   let mode, lap, msIdx, lastReachedKey;
+  let lvState, itemPlan, gates, timeScale = 1, tsTarget = 1, curLvl, bonus, lastWrongLvl, diedLvl;
   let coins, phews, hasShield, invulnT;
   let obstacles, pickups, particles, floats, fireworks;
   let nextSpawnX, prevEnd, pendingKind, nextShieldM, shownStayLow;
@@ -405,7 +453,9 @@
   function reset() {
     dist = prevDist = 0; speed = 270; runTime = 0;
     py = prevPy = GROUND; vy = 0; onGround = true; coyote = 0; jumpBuf = 0; jumpAge = 0; cutDone = true; squash = 0;
-    mode = 'run'; lap = 0; msIdx = 1; lastReachedKey = 'home';
+    mode = 'run'; lap = 0; msIdx = 0; lastReachedKey = 'home';
+    lvState = newFolder(); itemPlan = buildPlan(0); gates = buildGates(0); timeScale = tsTarget = 1;
+    curLvl = null; bonus = 0; lastWrongLvl = null; diedLvl = null; hideQuiz(true); clearToasts();
     coins = 0; phews = 0; hasShield = false; invulnT = 0;
     obstacles = []; pickups = []; particles = []; floats = []; fireworks = [];
     nextSpawnX = 0; prevEnd = 0; pendingKind = 'small'; nextShieldM = rand(95, 140); shownStayLow = 0;
@@ -413,10 +463,133 @@
     hitRot = 0; dyingT = 0;
   }
 
-  const score = () => Math.floor(dist / U) + coins * 5 + phews * 10;
+  const score = () => Math.floor(dist / U) + coins * 5 + phews * 10 + bonus;
   const meters = () => dist / U;
   const lapMeters = () => meters() - lap * LAP_M;
   const difficulty = () => clamp(runTime / 75 + lap * 0.25, 0, 1);
+
+  // ---------------------------------------------------------------- application levels
+  function newFolder() {
+    const f = {};
+    for (const k of LV_ORDER) f[k] = { got: new Set(), bad: 0, gate: 0, stamp: null };
+    return f;
+  }
+  function lvTotal(k) { return LV[k].need || LV[k].cards.length; }
+  function buildPlan(l) {
+    const base = l * LAP_M, out = [];
+    for (const k of LV_ORDER) {
+      const d = LV[k];
+      const s0 = d.range[0] + (k === 'ielts' && l === 0 ? 8 : 5);
+      const s1 = (d.gate ? d.gate - 14 : d.range[1] - 6);
+      const items = d.cards.map((c) => ({ kind: 'card', def: c }));
+      d.decoys.forEach((c, i) => items.splice(Math.min(items.length, 2 + i), 0, { kind: 'decoy', def: c }));
+      items.forEach((it, i) => {
+        it.lvl = k; it.lapBase = base;
+        it.m = base + s0 + (s1 - s0) * (i + 0.5) / items.length;
+        it.y = it.kind === 'card' ? (i % 2 ? GROUND - 22 : GROUND - 58) : (i % 2 ? GROUND - 64 : GROUND - 22);
+        out.push(it);
+      });
+    }
+    return out;
+  }
+  function buildGates(l) {
+    const out = [];
+    for (const k of LV_ORDER) if (LV[k].gate && LV[k].questions) out.push({ lvl: k, m: l * LAP_M + LV[k].gate, x: (l * LAP_M + LV[k].gate) * U, active: false, done: false });
+    return out;
+  }
+  function stampLevel(k) {
+    const st = lvState[k];
+    if (!st || st.stamp) return;
+    const total = lvTotal(k), got = Math.min(st.got.size, total);
+    if (got >= total && st.bad === 0 && st.gate !== -1) { st.stamp = 'gold'; bonus += 30; }
+    else if (got > 0 && got >= Math.ceil(total / 2) && st.bad <= 1) st.stamp = 'silver';
+    else st.stamp = 'weak';
+    updateFolder(k);
+  }
+  const papersDone = () => LV_ORDER.filter((k) => lvState[k].stamp === 'gold' || lvState[k].stamp === 'silver').length;
+
+  // question rotation, remembered between runs
+  let qStats = {};
+  try { qStats = JSON.parse(store.get('sr_qs', '{}')) || {}; } catch (e) { qStats = {}; }
+  let lastQ = '';
+  function pickQuestion(k) {
+    const pool = LV[k].questions || [];
+    if (!pool.length) return null;
+    const notLast = pool.filter((q) => q.id !== lastQ);
+    const cand = notLast.length ? notLast : pool;
+    const unseen = cand.filter((q) => !qStats[q.id]);
+    const missed = cand.filter((q) => qStats[q.id] && qStats[q.id].w > qStats[q.id].r);
+    const from = unseen.length ? unseen : missed.length ? missed : cand;
+    const q = from[(Math.random() * from.length) | 0];
+    lastQ = q.id;
+    return q;
+  }
+  function recordQ(q, ok) {
+    const st = qStats[q.id] || { r: 0, w: 0 };
+    if (ok) st.r++; else st.w++;
+    qStats[q.id] = st;
+    store.set('sr_qs', JSON.stringify(qStats));
+  }
+
+  // ---------------------------------------------------------------- gates (answer by jumping or staying low)
+  let quizTimer = 0, activeGate = null;
+  function showQuiz(g) {
+    const q = g.q;
+    $('quizQ').textContent = q.q[lang] || q.q.en;
+    $('quizHi').textContent = q.hi[lang] || q.hi.en;
+    $('quizLo').textContent = q.lo[lang] || q.lo.en;
+    $('quizRes').textContent = '';
+    const el = $('quiz');
+    el.className = 'quiz';
+    el.style.setProperty('--lv', LV[g.lvl].color);
+    stage.classList.add('quizzing');
+    clearTimeout(quizTimer);
+  }
+  function hideQuiz(now) {
+    clearTimeout(quizTimer);
+    const el = $('quiz');
+    if (!el) return;
+    if (now) { el.className = 'quiz hidden'; stage.classList.remove('quizzing'); return; }
+    quizTimer = setTimeout(() => { el.className = 'quiz hidden'; stage.classList.remove('quizzing'); }, 2600);
+  }
+  function updateGates() {
+    const g = gates.find((x) => !x.done);
+    if (!g || mode !== 'run') return;
+    const ahead = g.x - (dist + 14);
+    if (!g.q && ahead < VW + 90) {
+      g.q = pickQuestion(g.lvl);
+      if (!g.q) { g.done = true; return; }
+    }
+    if (g.q && !g.active && ahead < 300 * Math.max(0.85, narrow)) {
+      g.active = true; activeGate = g; tsTarget = 0.38;
+      showQuiz(g);
+    }
+    if (g.active && ahead <= 0) {
+      const choice = (GROUND - py) > 40 ? 'hi' : 'lo';
+      const ok = choice === g.q.ok;
+      g.done = true; g.active = false; g.choice = choice; g.ok = ok; tsTarget = 1;
+      activeGate = null;
+      recordQ(g.q, ok);
+      const st = lvState[g.lvl];
+      const el = $('quiz');
+      if (ok) {
+        st.gate = 1; bonus += 50;
+        const gaveShield = !hasShield; hasShield = true;
+        sfx.right();
+        burst(dist + 14, py - 30, 24, ['#3ad07a', '#ffd23f', '#ffffff'], 140, 120, 3, 0.7);
+        floatText(dist + 14, py - 50, '+50', '#3ad07a');
+        el.className = 'quiz done ok';
+        $('quizRes').textContent = '✓ ' + (gaveShield ? t('correct') : t('correctNoShield')) + ' ' + (g.q.why[lang] || g.q.why.en);
+      } else {
+        st.gate = -1; lastWrongLvl = g.lvl;
+        sfx.wrong(); shake(3, 0.2);
+        el.className = 'quiz done bad';
+        $('quizRes').textContent = '✗ ' + t('wrongAns') + ' ' + (g.q.why[lang] || g.q.why.en);
+      }
+      updateFolder(g.lvl);
+      hideQuiz(false);
+    }
+  }
 
   function setStage(k) {
     if (k === stageKey) return;
@@ -427,7 +600,13 @@
   function inNoSpawn(x) {
     const m = x / U;
     const lm = m - Math.floor(m / LAP_M) * LAP_M;
-    return lm > FLIGHT_START - 3 && lm < FLIGHT_END + 14;
+    if (lm > FLIGHT_START - 3 && lm < FLIGHT_END + 14) return true;
+    return !!gateZone(x);
+  }
+  function gateZone(x) {
+    const m = x / U;
+    for (const g of gates) if (!g.done && m > g.m - 10 && m < g.m + 5) return g;
+    return null;
   }
   function addCoin(x, y) { pickups.push({ type: 'coin', x, y, taken: false }); }
 
@@ -464,6 +643,20 @@
   function spawnAhead() {
     let guard = 0;
     while (nextSpawnX < dist + VW + 120 && guard++ < 20) {
+      // application cards and decoys get their own slot in the obstacle sequence,
+      // with room to land before it and room to react after it
+      if (itemPlan.length && itemPlan[0].m * U <= nextSpawnX) {
+        const it = itemPlan.shift();
+        const x = Math.max(it.m * U, prevEnd + speed * 0.62);
+        if (!inNoSpawn(x) && x / U < it.lapBase + LV[it.lvl].range[1] - 1) {
+          pickups.push({ type: it.kind, lvl: it.lvl, def: it.def, x, y: it.y, taken: false });
+          prevEnd = x + 14;
+          nextSpawnX = Math.max(nextSpawnX, x + speed * 0.78);
+        }
+        continue;
+      }
+      const gz = gateZone(nextSpawnX) || gateZone(nextSpawnX + 60);
+      if (gz) { nextSpawnX = prevEnd = Math.max(nextSpawnX, (gz.m + 5) * U + 1); continue; }
       if (inNoSpawn(nextSpawnX) || inNoSpawn(nextSpawnX + 60)) {
         const m = nextSpawnX / U;
         let base = Math.floor(m / LAP_M) * LAP_M;
@@ -481,16 +674,19 @@
       const info = placeObstacle(kind, spawnX);
       const endMeet = meet + info.w;
       const next = pickKind(d);
-      const tGap = rand(0.86, Math.max(1.15, lerp(1.95, 1.15, d)));
+      const tutorial = lap === 0 && meet / U < 72;
+      const tGap = tutorial ? rand(1.05, 1.9) : rand(0.86, Math.max(1.15, lerp(1.95, 1.15, d)));
       const gap = speed * tGap;
-      if (info.ground && Math.random() < 0.5) {
+      const placed = itemPlan.length > 0 && itemPlan[0].m * U <= endMeet + gap;
+      if (placed) { /* an application card takes the next slot, keep this gap clean */ }
+      else if (info.ground && Math.random() < 0.5) {
         const cx = meet + info.w / 2;
         for (let i = -2; i <= 2; i++) addCoin(cx + i * 22, info.top - 18 - (4 - i * i) * 9);
       } else if (kind !== 'flyHigh' && next !== 'flyHigh' && tGap > 1.25 && Math.random() < 0.6) {
         const start = endMeet + gap * 0.3;
         for (let i = 0; i < 4; i++) addCoin(start + i * 22, GROUND - 16);
       }
-      if (!hasShield && meters() + VW / U > nextShieldM && tGap > 1.05 && kind !== 'flyHigh' && next !== 'flyHigh' && next !== 'flyMid') {
+      if (!placed && !hasShield && meters() + VW / U > nextShieldM && tGap > 1.05 && kind !== 'flyHigh' && next !== 'flyHigh' && next !== 'flyMid') {
         pickups.push({ type: 'shield', x: endMeet + gap * 0.5, y: GROUND - 62, taken: false });
         nextShieldM = meters() + rand(230, 330);
       }
@@ -520,16 +716,38 @@
   function floatText(x, y, text, color) { floats.push({ x, y, text, color, life: 0.9, max: 0.9 }); }
   function shake(mag, time) { if (REDUCED) return; shakeMag = mag; shakeT = time; }
 
-  let toastTimer = 0;
-  function toast(text, blue) {
+  const toastQ = [];
+  let toastBusy = false, toastTimer = 0;
+  function toast(text, cls) {
+    if (cls === true) cls = 'blue';
+    toastQ.push([text, cls || '']);
+    while (toastQ.length > 3) toastQ.shift();
+    if (!toastBusy) nextToast();
+  }
+  function nextToast() {
+    const it = toastQ.shift();
     const el = $('toast');
-    el.textContent = text;
-    el.classList.toggle('blue', !!blue);
-    el.classList.remove('show');
+    if (!it) { toastBusy = false; return; }
+    toastBusy = true;
+    el.textContent = it[0];
+    el.className = 'toast ' + it[1];
     void el.offsetWidth;
     el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+    toastTimer = setTimeout(() => {
+      el.classList.remove('show');
+      toastTimer = setTimeout(nextToast, 230);
+    }, it[1] === 'red' ? 2600 : 1500);
+  }
+  function clearToasts() {
+    toastQ.length = 0; clearTimeout(toastTimer); toastBusy = false;
+    const el = $('toast'); if (el) el.classList.remove('show');
+  }
+  let chipTimer = 0;
+  function chip(text, color) {
+    const el = $('chip');
+    el.textContent = text; el.style.color = color || '';
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    clearTimeout(chipTimer); chipTimer = setTimeout(() => el.classList.remove('show'), 1300);
   }
 
   // ---------------------------------------------------------------- milestones
@@ -547,9 +765,23 @@
         break;
       case 'grad':
         setStage('grad'); sfx.milestone(); toast(t('grad')); fireworkT = 0;
+        itemPlan = itemPlan.concat(buildPlan(lap + 1)); gates = gates.filter((g) => !g.done).concat(buildGates(lap + 1));
         break;
       case 'lapEnd':
         break;
+      case 'offer':
+        stampLevel('submit'); curLvl = null; updateFolder();
+        sfx.milestone();
+        toast(lvState.submit.got.size ? t('offer') : t('offerLate'), lvState.submit.got.size ? '' : 'red');
+        break;
+      case 'lv_ielts': case 'lv_ps': case 'lv_lor': case 'lv_papers': case 'lv_submit': {
+        const k = ms.key.slice(3);
+        if (curLvl) stampLevel(curLvl);
+        curLvl = k; updateFolder();
+        sfx.milestone();
+        toast(t(k === 'ielts' ? 'lvFirst' : 'lvToast', { e: LV[k].emoji, name: LV[k].name[lang] || LV[k].name.en }), k === 'submit' ? 'green' : '');
+        break;
+      }
       default:
         sfx.milestone(); toast(t(ms.key));
     }
@@ -558,7 +790,8 @@
   function checkMilestones() {
     let lm = lapMeters();
     if (lm >= LAP_M) {
-      lap++; msIdx = 1; lm = lapMeters();
+      lap++; msIdx = 0; lm = lapMeters();
+      lvState = newFolder(); curLvl = null; updateFolder();
       setStage('home'); sfx.milestone(); toast(lapName(lap)); lastReachedKey = 'lap' + lap;
     }
     while (msIdx < MILESTONES.length && lm >= MILESTONES[msIdx].m) {
@@ -582,7 +815,8 @@
     if (stageFade < 1) stageFade = Math.min(1, stageFade + dt / 1.2);
     if (shakeT > 0) shakeT -= dt;
 
-    if (state === 'running') updateRun(dt);
+    timeScale += (tsTarget - timeScale) * Math.min(1, dt * 7);
+    if (state === 'running') updateRun(dt * timeScale);
     else if (state === 'dying') updateDying(dt);
 
     // particles
@@ -603,7 +837,7 @@
   function updateRun(dt) {
     runTime += dt;
     const lapBonus = Math.min(lap, 3) * 18;
-    speed = (270 + lapBonus + (250 - lapBonus * 0.5) * Math.min(1, runTime / 95)) * narrow;
+    speed = (270 + lapBonus + (250 - lapBonus * 0.5) * Math.min(1, meters() / 1100)) * narrow;
     prevDist = dist;
     prevPy = py;
     dist += speed * dt * (mode === 'flight' ? 1.1 : 1);
@@ -650,6 +884,7 @@
 
     checkMilestones();
     spawnAhead();
+    updateGates();
 
     // obstacles
     const pb = playerBox();
@@ -685,12 +920,28 @@
     // pickups
     for (const p of pickups) {
       if (p.taken) continue;
-      const rr = p.type === 'coin' ? 9 : 13;
+      const rr = p.type === 'coin' ? 9 : p.type === 'decoy' ? 10 : 13;
       if (p.x + rr > pb.l - 4 && p.x - rr < pb.r + 4 && p.y + rr > pb.t - 4 && p.y - rr < pb.b + 4) {
         p.taken = true;
         if (p.type === 'coin') {
           coins++; sfx.coin();
           burst(p.x, p.y, 6, ['#ffd23f', '#fff6c0'], 70, 0, 2, 0.35);
+        } else if (p.type === 'card') {
+          const st = lvState[p.lvl], c = LV[p.lvl].color;
+          const fresh = !st.got.has(p.def.id);
+          st.got.add(p.def.id);
+          if (fresh) bonus += 20;
+          sfx.card();
+          burst(p.x, p.y, 14, [c, '#ffffff'], 110, 0, 3, 0.5);
+          floatText(p.x, p.y - 22, fresh ? '+20' : '✓', c);
+          chip('✓ ' + LV[p.lvl].emoji + ' ' + (p.def[lang] || p.def.en), c);
+          updateFolder(p.lvl);
+        } else if (p.type === 'decoy') {
+          lvState[p.lvl].bad++; lastWrongLvl = p.lvl;
+          sfx.decoy(); shake(3, 0.2);
+          burst(p.x, p.y, 14, ['#ff4d5e', '#c3c7e0'], 120, 200, 3, 0.5);
+          toast('✗ ' + (p.def[lang] || p.def.en), 'red');
+          updateFolder(p.lvl);
         } else {
           hasShield = true; sfx.shield(); toast(t('shield'), true);
           burst(p.x, p.y, 16, ['#7ab8ff', '#ffd23f'], 110, 0, 2, 0.5);
@@ -702,6 +953,7 @@
 
   function die() {
     state = 'dying'; dyingT = 0; vy = -380; onGround = false; mode = 'run';
+    diedLvl = curLvl; tsTarget = timeScale = 1; activeGate = null; hideQuiz(true);
     sfx.hit(); shake(7, 0.35);
     burst(dist + 14, py - 16, 20, ['#ff4d5e', '#ffffff', '#ffd23f'], 170, 400, 3, 0.7);
     if (navigator.vibrate && COARSE) { try { navigator.vibrate(60); } catch (e) { /* ignore */ } }
@@ -726,6 +978,7 @@
     stage.classList.remove('hide-hud');
     stage.classList.add('playing');
     lastHud = '';
+    updateFolder();
   }
   function restart() { reset(); start(); }
 
@@ -752,6 +1005,35 @@
     $('stDist').textContent = fmt(meters());
     $('stCoins').textContent = fmt(coins);
     $('stReached').textContent = reachedLabel();
+    renderOverFolder();
+  }
+  function tipLevel() {
+    if (diedLvl) return diedLvl;
+    if (lastWrongLvl) return lastWrongLvl;
+    const weak = LV_ORDER.find((k) => lvState[k].stamp && lvState[k].stamp !== 'gold');
+    return weak || 'ps';
+  }
+  function guideUrl(slug) {
+    return SITE + (lang === 'en' ? '/en' : '') + '/guides/' + (slug ? slug + '/' : '');
+  }
+  function renderOverFolder() {
+    const f = $('overFolder');
+    f.innerHTML = '';
+    for (const k of LV_ORDER) {
+      const st = lvState[k];
+      const sp = document.createElement('span');
+      sp.className = 'oslot ' + (st.stamp || (k === curLvl ? 'cur' : 'none'));
+      sp.textContent = LV[k].emoji;
+      sp.title = LV[k].name[lang] || LV[k].name.en;
+      f.appendChild(sp);
+    }
+    const k = tipLevel();
+    $('tipTitle').textContent = t('tipNext', { name: LV[k].name[lang] || LV[k].name.en });
+    const ul = $('tipList'); ul.innerHTML = '';
+    for (const tip of (LV[k].tips[lang] || LV[k].tips.en)) { const li = document.createElement('li'); li.textContent = tip; ul.appendChild(li); }
+    const a = $('tipLink');
+    a.href = guideUrl(LV[k].guide);
+    a.textContent = LV[k].guide ? t('readGuide') : t('guidesAll');
   }
 
   function pause() {
@@ -851,7 +1133,7 @@
   $('btnAgain').addEventListener('click', () => { if (performance.now() - overAt > 400) restart(); stage.focus({ preventScroll: true }); });
   $('btnShare').addEventListener('click', async () => {
     const url = location.origin + location.pathname;
-    const text = t('shareText', { n: fmt(lastOver ? lastOver.s : 0), r: reachedLabel() });
+    const text = t('shareText', { n: fmt(lastOver ? lastOver.s : 0), r: reachedLabel(), f: papersDone() });
     stage.focus({ preventScroll: true });
     try {
       if (navigator.share) { await navigator.share({ title: t('title'), text, url }); return; }
@@ -877,8 +1159,32 @@
     $('best').textContent = fmt(Math.max(best, s));
     if (next) {
       const name = next.key === 'lapEnd' ? degName(lap + 1) : t('s_' + next.key);
-      $('nextLabel').textContent = t('nextShort', { name, m: fmt(Math.max(1, Math.ceil(next.m - lm))) });
+      const mLeft = fmt(Math.max(1, Math.ceil(next.m - lm)));
+      const dl = curLvl === 'submit' && next.key === 'offer';
+      $('nextLabel').textContent = dl ? t('deadline', { m: mLeft }) : t('nextShort', { name, m: mLeft });
+      $('next').classList.toggle('deadline', dl);
       $('nextBar').style.width = (clamp((lm - prev.m) / (next.m - prev.m), 0, 1) * 100).toFixed(1) + '%';
+    }
+  }
+
+  function updateFolder() {
+    const f = $('folder');
+    if (!f.children.length) {
+      for (const k of LV_ORDER) {
+        const sp = document.createElement('span');
+        sp.className = 'slot'; sp.dataset.k = k;
+        sp.innerHTML = '<i></i><b></b>';
+        sp.firstChild.textContent = LV[k].emoji;
+        f.appendChild(sp);
+      }
+    }
+    for (const sp of f.children) {
+      const k = sp.dataset.k, st = lvState[k], total = lvTotal(k);
+      const prev = sp.className;
+      sp.className = 'slot ' + (st.stamp || (k === curLvl ? 'cur' : ''));
+      if (st.stamp && prev.indexOf(st.stamp) < 0) { sp.classList.add('pop'); }
+      sp.style.setProperty('--lv', LV[k].color);
+      sp.lastChild.textContent = st.stamp === 'gold' ? '★' : st.stamp ? '✓' : Math.min(st.got.size, total) + '/' + total;
     }
   }
 
@@ -895,7 +1201,9 @@
     stage.setAttribute('aria-label', t('title'));
     $('startBest').textContent = best > 0 ? t('bestLine', { n: fmt(best) }) : '';
     updateHud(true);
+    updateFolder();
     if (state === 'over') fillOver();
+    if (activeGate) showQuiz(activeGate);
   }
 
   // ---------------------------------------------------------------- drawing
@@ -1112,6 +1420,10 @@
         glow(x, p.y, 11, 'rgba(255,210,63,0.35)');
         const w = Math.max(3, s.w * k);
         ctx.drawImage(s.c, Math.round(x - w / 2), Math.round(p.y - s.h / 2), w, s.h);
+      } else if (p.type === 'card') {
+        drawCard(x, p.y, p);
+      } else if (p.type === 'decoy') {
+        drawDecoy(x, p.y, p);
       } else {
         const s = SPR.shield, bob = Math.sin(simTime * 4) * 3;
         glow(x, p.y + bob, 24 + Math.sin(simTime * 6) * 4, 'rgba(122,184,255,0.55)');
@@ -1140,6 +1452,7 @@
       }
     }
 
+    drawGates(cam);
     drawPlayer(pyR);
 
     // world particles
@@ -1159,6 +1472,81 @@
       ctx.fillText(f.text, f.x - cam, f.y);
     }
     ctx.globalAlpha = 1;
+  }
+
+  function hexA(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function rrect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  function drawCard(x, y, p) {
+    const c = LV[p.lvl].color, bob = Math.sin(simTime * 3.5 + p.x * 0.01) * 2.5, yy = Math.round(y + bob);
+    glow(x, yy, 26 + Math.sin(simTime * 5) * 2, hexA(c, 0.55));
+    const w = 26, h = 32, x0 = Math.round(x - w / 2), y0 = yy - h / 2;
+    ctx.fillStyle = '#ffffff'; rrect(x0 - 2, y0 - 2, w + 4, h + 4, 6); ctx.fill();
+    ctx.fillStyle = c; rrect(x0, y0, w, h, 4); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.moveTo(x0 + w - 8, y0); ctx.lineTo(x0 + w, y0 + 8); ctx.lineTo(x0 + w - 8, y0 + 8); ctx.closePath(); ctx.fill();
+    const ic = ICONS[p.def.icon];
+    ctx.drawImage(ic.c, x0 + Math.round((w - ic.w) / 2), y0 + Math.round((h - ic.h) / 2), ic.w, ic.h);
+    if (Math.sin(simTime * 6 + p.x) > 0.7) rect(x0 + w - 3, y0 - 5, 2, 6, '#ffffff');
+  }
+  function drawDecoy(x, y, p) {
+    const bob = Math.sin(simTime * 2.5 + p.x * 0.02) * 1.5, w = 26, h = 30;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y + bob));
+    ctx.rotate(-0.18);
+    ctx.fillStyle = '#141833';
+    ctx.beginPath();
+    ctx.moveTo(-w / 2 - 2, -h / 2 - 2); ctx.lineTo(w / 2 + 2, -h / 2 - 2); ctx.lineTo(w / 2 + 2, h / 2 - 2);
+    for (let i = 0; i <= 6; i++) ctx.lineTo(w / 2 + 2 - (w + 4) * i / 6, h / 2 + (i % 2 ? 4 : -1));
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#4a4f72';
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2, -h / 2); ctx.lineTo(w / 2, h / 2 - 3);
+    for (let i = 0; i <= 6; i++) ctx.lineTo(w / 2 - w * i / 6, h / 2 + (i % 2 ? 2 : -3));
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#2b2f4d'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-w / 2 + 3, -4); ctx.lineTo(-2, 2); ctx.lineTo(4, -2); ctx.lineTo(w / 2 - 2, 5); ctx.stroke();
+    const ic = ICONS_DIM[p.def.icon];
+    ctx.drawImage(ic.c, -Math.round(ic.w / 2), -Math.round(ic.h / 2) - 2, ic.w, ic.h);
+    circle(w / 2 - 1, -h / 2 + 1, 6.5, '#141833');
+    circle(w / 2 - 1, -h / 2 + 1, 5, '#ff4d5e');
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(w / 2 - 3.5, -h / 2 - 1.5); ctx.lineTo(w / 2 + 1.5, -h / 2 + 3.5); ctx.moveTo(w / 2 + 1.5, -h / 2 - 1.5); ctx.lineTo(w / 2 - 3.5, -h / 2 + 3.5); ctx.stroke();
+    ctx.restore();
+  }
+  function drawGates(cam) {
+    for (const g of gates) {
+      const x = g.x - cam;
+      if (x < -80 || x > VW + 80) continue;
+      if (!g.q && !g.done) continue;
+      if (!g.q) continue;
+      const c = LV[g.lvl].color;
+      const res = g.done ? (g.ok ? '#3ad07a' : '#ff4d5e') : null;
+      const hiCol = g.done ? (g.choice === 'hi' ? res : 'rgba(80,84,120,0.6)') : c;
+      const loCol = g.done ? (g.choice === 'lo' ? res : 'rgba(80,84,120,0.6)') : c;
+      // upper sign: reach it with a jump
+      const top = GROUND - 122, sh = 26, sw = 34;
+      ctx.globalAlpha = g.done ? 0.7 : 1;
+      glow(x, top + sh / 2, 34, hexA(c, 0.4));
+      ctx.fillStyle = '#ffffff'; rrect(x - sw / 2 - 2, top - 2, sw + 4, sh + 4, 7); ctx.fill();
+      ctx.fillStyle = hiCol; rrect(x - sw / 2, top, sw, sh, 5); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 16px "Baloo Bhaijaan 2", system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('⬆', x, top + 19);
+      // lower arch: run through it
+      rect(x - 22, GROUND - 46, 5, 46, '#ffffff'); rect(x + 17, GROUND - 46, 5, 46, '#ffffff');
+      ctx.fillStyle = '#ffffff'; rrect(x - 24, GROUND - 52, 48, 14, 5); ctx.fill();
+      ctx.fillStyle = loCol; rrect(x - 22, GROUND - 50, 44, 10, 4); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 9px "Baloo Bhaijaan 2", system-ui, sans-serif';
+      ctx.fillText('➡', x, GROUND - 42);
+      ctx.globalAlpha = 1;
+    }
   }
 
   function drawPlayer(pyR) {
@@ -1237,8 +1625,10 @@
   $('btnSound').setAttribute('aria-pressed', audio.muted ? 'true' : 'false');
   applyLang();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastHud = ''; updateHud(true); });
+  updateFolder();
   requestAnimationFrame((n) => { lastFrame = n; requestAnimationFrame(frame); });
+  if (AUTOSTART) setTimeout(() => { if (state === 'ready') start(); }, 500);
 
   // tiny hook for automated tests only
-  if (params.has('test')) window.__scholarRun = { get state() { return state; }, get dist() { return dist; }, get score() { return score(); }, get stage() { return stageKey; }, get mode() { return mode; }, get coins() { return coins; }, get obstacles() { return obstacles; }, get py() { return py; }, get lap() { return lap; }, get pickups() { return pickups; }, get hasShield() { return hasShield; } };
+  if (params.has('test')) window.__scholarRun = { get state() { return state; }, get dist() { return dist; }, get score() { return score(); }, get stage() { return stageKey; }, get mode() { return mode; }, get coins() { return coins; }, get obstacles() { return obstacles; }, get py() { return py; }, get lap() { return lap; }, get pickups() { return pickups; }, get hasShield() { return hasShield; }, get gates() { return gates; }, get folder() { return lvState; }, get ts() { return timeScale; } };
 })();

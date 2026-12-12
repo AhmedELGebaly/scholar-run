@@ -45,6 +45,8 @@
           <div class="next-label" id="nextLabel"></div>
           <div class="bar"><i id="nextBar"></i></div>
         </div>
+        <div class="folder" id="folder" aria-hidden="true"></div>
+        <div class="chip" id="chip" aria-live="polite"></div>
       </div>
       <div class="hud-btns">
         <button type="button" class="ibtn" id="btnLang">ع</button>
@@ -58,6 +60,15 @@
     </div>
 
     <div class="toast" id="toast" aria-live="polite"></div>
+
+    <div class="quiz hidden" id="quiz" aria-live="polite">
+      <div class="quiz-q" id="quizQ"></div>
+      <div class="quiz-opts">
+        <div class="opt hi"><span class="k">⬆ <b data-i18n="jumpFor"></b></span><em id="quizHi"></em></div>
+        <div class="opt lo"><span class="k">➡ <b data-i18n="stayFor"></b></span><em id="quizLo"></em></div>
+      </div>
+      <div class="quiz-res" id="quizRes"></div>
+    </div>
 
     <div class="card start" id="startCard">
       <div class="card-title" data-i18n="title">Scholar Run</div>
@@ -80,6 +91,8 @@
         <div><b id="stCoins">0</b><span data-i18n="stCoins"></span></div>
         <div><b id="stReached">·</b><span data-i18n="stReached"></span></div>
       </div>
+      <div class="ofolder-wrap"><span class="ofolder-lbl" data-i18n="folderLbl"></span><div class="ofolder" id="overFolder"></div></div>
+      <div class="otips"><b id="tipTitle"></b><ul id="tipList"></ul><a id="tipLink" target="_top" rel="noopener"></a></div>
       <div class="btns">
         <button type="button" class="btn primary" id="btnAgain" data-i18n="again"></button>
         <button type="button" class="btn" id="btnShare" data-i18n="share"></button>
@@ -99,6 +112,7 @@
   <a href="https://emonovo.com" target="_blank" rel="noopener" data-i18n="madeBy"></a>
 </footer>
 
+<script src="content.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
