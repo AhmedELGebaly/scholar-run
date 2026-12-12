@@ -557,6 +557,7 @@
     el.className = 'quiz';
     el.style.setProperty('--lv', LV[g.lvl].color);
     stage.classList.add('quizzing', 'asking');
+    $('toast').style.top = '';
     clearTimeout(quizTimer);
   }
   function hideQuiz(now) {
