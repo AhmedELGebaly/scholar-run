@@ -615,7 +615,7 @@
       // while the result is shown the lane is busy again: put toasts right under the result card
       stage.classList.remove('asking');
       $('toast').style.top = (el.offsetTop + el.offsetHeight + 8) + 'px';
-      const showFor = clamp(readTime($('quizRes').textContent) + 0.4, 2.8, 5.5);
+      const showFor = clamp(1.7 + $('quizRes').textContent.length * 0.055, 2.8, 6.5);
       slowForReading(showFor, 0.4);
       hideQuiz(false, showFor);
     }
@@ -764,7 +764,7 @@
     void el.offsetWidth;
     el.classList.add('show');
     const dur = readTime(it[0]);
-    if (it[0].length > 14) slowForReading(dur, it[1] === 'red' ? 0.4 : 0.6);
+    if (it[0].length > 14) slowForReading(dur, it[1] === 'red' ? 0.4 : 0.7);
     toastTimer = setTimeout(() => {
       el.classList.remove('show');
       toastTimer = setTimeout(nextToast, 230);
@@ -1080,6 +1080,7 @@
   }
   function resume() {
     if (state !== 'paused') return;
+    readT = Math.max(0, readT - (performance.now() - pausedAt) / 1000); if (!readT) readScale = 1;
     state = 'running';
     if (performance.now() - pausedAt > 1000) invulnT = Math.max(invulnT, 0.9);
     $('pauseCard').classList.add('hidden');
