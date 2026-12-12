@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scholar Run · رحلة المنحة</title>
+<meta name="description" content="A tiny runner game: jump over paperwork, catch your visa, fly abroad and graduate. Play free in your browser.">
+<meta name="theme-color" content="#0f1230">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Scholar Run · رحلة المنحة">
+<meta property="og:description" content="Jump over paperwork, catch your visa, fly abroad and graduate. How far can you run?">
+<meta property="og:url" content="https://scholar-run.pages.dev/">
+<meta property="og:image" content="https://scholar-run.pages.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://scholar-run.pages.dev/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/baloo-latin-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('embed');</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffd23f" d="M16 5 2 12l14 7 14-7z"/><path fill="#1fbfae" d="M8 16v6c0 2.5 3.6 4.5 8 4.5s8-2 8-4.5v-6l-8 4z"/><path fill="#ffd23f" d="M27 13v8h2v-9z"/></svg>
+    <h1 data-i18n="title">Scholar Run</h1>
+  </div>
+  <p class="tagline" data-i18n="tagline"></p>
+</header>
+
+<main>
+  <div class="stage" id="stage" tabindex="0" role="application" aria-label="Scholar Run game">
+    <canvas id="game"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-main">
+        <div class="score" id="score" aria-label="Score">0</div>
+        <div class="hud-sub">
+          <span class="coin-ico" aria-hidden="true"></span><span id="coins">0</span>
+          <span class="sep">·</span>
+          <span data-i18n="bestShort">Best</span>&nbsp;<span id="best">0</span>
+        </div>
+        <div class="next" id="next">
+          <div class="next-label" id="nextLabel"></div>
+          <div class="bar"><i id="nextBar"></i></div>
+        </div>
+      </div>
+      <div class="hud-btns">
+        <button type="button" class="ibtn" id="btnLang">ع</button>
+        <button type="button" class="ibtn" id="btnSound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="mute" d="M16 9l6 6m0-6l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="ibtn" id="btnPause">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" aria-live="polite"></div>
+
+    <div class="card start" id="startCard">
+      <div class="card-title" data-i18n="title">Scholar Run</div>
+      <p class="card-text" data-i18n="howto"></p>
+      <div class="legend">
+        <span><i class="lg lg-danger"></i><span data-i18n="lgDanger"></span></span>
+        <span><i class="lg lg-coin"></i><span data-i18n="lgCoin"></span></span>
+        <span><i class="lg lg-shield"></i><span data-i18n="lgShield"></span></span>
+      </div>
+      <div class="cta" id="startCta" data-i18n="startCta"></div>
+      <div class="best-line" id="startBest"></div>
+    </div>
+
+    <div class="card over hidden" id="overCard" role="status" aria-live="polite">
+      <div class="over-line" id="overLine"></div>
+      <div class="over-score" id="overScore">0</div>
+      <div class="over-best" id="overBest"></div>
+      <div class="stats">
+        <div><b id="stDist">0</b><span data-i18n="stDist"></span></div>
+        <div><b id="stCoins">0</b><span data-i18n="stCoins"></span></div>
+        <div><b id="stReached">·</b><span data-i18n="stReached"></span></div>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn primary" id="btnAgain" data-i18n="again"></button>
+        <button type="button" class="btn" id="btnShare" data-i18n="share"></button>
+      </div>
+      <div class="again-hint" data-i18n="againHint"></div>
+    </div>
+
+    <div class="card pause hidden" id="pauseCard">
+      <div class="card-title" data-i18n="paused"></div>
+      <div class="cta" data-i18n="resume"></div>
+    </div>
+  </div>
+  <p class="controls" id="controls"></p>
+</main>
+
+<footer class="foot">
+  <a href="https://emonovo.com" target="_blank" rel="noopener" data-i18n="madeBy"></a>
+</footer>
+
+<script src="game.js"></script>
+</body>
+</html>
