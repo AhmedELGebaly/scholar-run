@@ -463,7 +463,7 @@
     py = prevPy = GROUND; vy = 0; onGround = true; coyote = 0; jumpBuf = 0; jumpAge = 0; cutDone = true; squash = 0;
     mode = 'run'; lap = 0; msIdx = 0; lastReachedKey = 'home';
     lvState = newFolder(); itemPlan = buildPlan(0); gates = buildGates(0); timeScale = tsTarget = 1;
-    curLvl = null; bonus = 0; lastWrongLvl = null; diedLvl = null; runPapers = 0; prevFolder = null; hideQuiz(true); clearToasts();
+    curLvl = null; bonus = 0; lastWrongLvl = null; diedLvl = null; runPapers = 0; prevFolder = null; readT = 0; readScale = 1; hideQuiz(true); clearToasts();
     coins = 0; phews = 0; hasShield = false; invulnT = 0;
     obstacles = []; pickups = []; particles = []; floats = []; fireworks = [];
     nextSpawnX = 0; prevEnd = 0; pendingKind = 'small'; nextShieldM = rand(95, 140); shownStayLow = 0;
@@ -546,6 +546,14 @@
 
   // ---------------------------------------------------------------- gates (answer by jumping or staying low)
   let quizTimer = 0, activeGate = null;
+  // slow the game down while there is text on screen, long enough to read it
+  let readT = 0, readScale = 1;
+  const readTime = (txt) => clamp(1.3 + String(txt || '').length * 0.055, 1.6, 4.8);
+  function slowForReading(sec, scale) {
+    if (state !== 'running') return;
+    readScale = readT > 0 ? Math.min(readScale, scale) : scale;
+    readT = Math.max(readT, sec);
+  }
   function showQuiz(g) {
     const q = g.q;
     $('quizQ').textContent = q.q[lang] || q.q.en;
@@ -566,7 +574,7 @@
     if (!el) return;
     const done = () => { el.className = 'quiz hidden'; stage.classList.remove('quizzing', 'asking'); const tEl = $('toast'); if (tEl) tEl.style.top = ''; };
     if (now) { done(); return; }
-    quizTimer = setTimeout(done, 2600);
+    quizTimer = setTimeout(done, (arguments[1] || 2.6) * 1000);
   }
   function updateGates() {
     const g = gates.find((x) => !x.done);
@@ -607,7 +615,9 @@
       // while the result is shown the lane is busy again: put toasts right under the result card
       stage.classList.remove('asking');
       $('toast').style.top = (el.offsetTop + el.offsetHeight + 8) + 'px';
-      hideQuiz(false);
+      const showFor = clamp(readTime($('quizRes').textContent) + 0.4, 2.8, 5.5);
+      slowForReading(showFor, 0.4);
+      hideQuiz(false, showFor);
     }
   }
 
@@ -753,10 +763,12 @@
     el.className = 'toast ' + it[1];
     void el.offsetWidth;
     el.classList.add('show');
+    const dur = readTime(it[0]);
+    if (it[0].length > 14) slowForReading(dur, it[1] === 'red' ? 0.4 : 0.6);
     toastTimer = setTimeout(() => {
       el.classList.remove('show');
       toastTimer = setTimeout(nextToast, 230);
-    }, it[1] === 'red' ? 2600 : 1500);
+    }, dur * 1000);
   }
   function clearToasts() {
     toastQ.length = 0; clearTimeout(toastTimer); toastBusy = false;
@@ -835,7 +847,9 @@
     if (stageFade < 1) stageFade = Math.min(1, stageFade + dt / 1.2);
     if (shakeT > 0) shakeT -= dt;
 
-    timeScale += (tsTarget - timeScale) * Math.min(1, dt * 7);
+    if (readT > 0 && state === 'running') { readT -= dt; if (readT <= 0) { readT = 0; readScale = 1; } }
+    const tsGoal = Math.min(tsTarget, readT > 0 ? readScale : 1);
+    timeScale += (tsGoal - timeScale) * Math.min(1, dt * 7);
     if (state === 'running') updateRun(dt * timeScale);
     else if (state === 'dying') updateDying(dt);
 
@@ -973,7 +987,7 @@
 
   function die() {
     state = 'dying'; dyingT = 0; vy = -380; onGround = false; mode = 'run';
-    diedLvl = curLvl; tsTarget = timeScale = 1; activeGate = null; hideQuiz(true);
+    diedLvl = curLvl; tsTarget = timeScale = 1; readT = 0; readScale = 1; activeGate = null; hideQuiz(true);
     sfx.hit(); shake(7, 0.35);
     burst(dist + 14, py - 16, 20, ['#ff4d5e', '#ffffff', '#ffd23f'], 170, 400, 3, 0.7);
     if (navigator.vibrate && COARSE) { try { navigator.vibrate(60); } catch (e) { /* ignore */ } }
