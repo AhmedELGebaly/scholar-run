@@ -46,7 +46,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rend
 .next-label{line-height:1.25;font-size:12.5px;font-weight:700;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{height:7px;border-radius:9px;background:rgba(10,12,40,.45);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);overflow:hidden;margin-top:2px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1fbfae,#ffd23f);border-radius:9px;transition:width .15s linear}
-.hud-btns{display:flex;gap:6px;pointer-events:auto}
+.hud-main{min-width:0;flex:1 1 auto}
+.hud-btns{display:flex;gap:6px;pointer-events:auto;flex:none}
 .ibtn{width:36px;height:36px;border-radius:12px;border:0;cursor:pointer;color:#fff;background:rgba(10,12,40,.45);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);display:grid;place-items:center;font-weight:800;font-size:16px;line-height:1}
 .ibtn:hover{background:rgba(10,12,40,.65)}
 .ibtn:focus-visible{outline:2px solid #ffd23f;outline-offset:2px}
@@ -92,6 +93,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rend
 .quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .opt{background:rgba(255,255,255,.08);border-radius:10px;padding:5px 8px;display:flex;flex-direction:column;gap:1px;line-height:1.25}
 .opt .k{font-size:12px;font-weight:800;color:var(--lv)}
+.opt.picked{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 2px var(--lv)}
+.asking .toast{top:auto;bottom:4%}
 .opt em{font-style:normal;font-size:clamp(13px,2vw,15px);font-weight:700}
 .quiz-res{display:none;font-size:clamp(13px,2vw,15px);font-weight:700;line-height:1.35;margin-top:6px}
 .quiz.done .quiz-res{display:block}
@@ -112,7 +115,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rend
 .otips{text-align:start;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.45}
 .otips b{display:block;font-size:13px;color:#ffd23f;margin-bottom:2px}
 .otips ul{margin:0;padding-inline-start:18px}
-.otips a{display:inline-block;margin-top:4px;color:#7ee6d9;font-weight:800;text-decoration:none}
+.otips a{display:inline-flex;align-items:center;min-height:40px;padding:0 2px;color:#7ee6d9;font-weight:800;text-decoration:none}
 .otips a:hover{text-decoration:underline}
 .card.over{max-height:calc(100% - 16px);overflow:auto}
 
@@ -128,6 +131,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rend
 .lg{width:14px;height:14px;border-radius:4px;display:inline-block}
 .lg-danger{background:#232a52;box-shadow:inset 0 -5px 0 #ff4d5e,0 0 0 1.5px #fff3}
 .lg-coin{border-radius:50%;background:#ffd23f;box-shadow:0 0 0 1.5px #141833,0 0 8px #ffd23f}
+.lg-card{border-radius:3px;background:#ff9f43;box-shadow:0 0 0 2px #fff,0 0 8px #ff9f43}
+.lg-bad{border-radius:2px;background:#4a4f72;box-shadow:inset -4px -4px 0 #ff4d5e,0 0 0 1.5px #141833;transform:rotate(-12deg)}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(60px,14vw,120px);font-weight:800;color:#ffd23f;text-shadow:0 6px 0 #9a5d00,0 0 30px rgba(0,0,0,.4);pointer-events:none}
+.count.hidden{display:none}
 .lg-shield{border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:#3d7bff;box-shadow:inset 0 0 0 3px #3d7bff,inset 0 0 0 7px #ffd23f}
 .cta{display:inline-block;background:#1fbfae;color:#06232a;font-weight:800;font-size:17px;padding:8px 18px;border-radius:999px;box-shadow:0 4px 0 #11877a;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
@@ -181,6 +188,17 @@ html.embed .stage{height:100%;max-height:none;aspect-ratio:auto;border-radius:0;
   html.embed .stage:not(.playing) .hud-main{visibility:hidden}
   html.embed .otips{display:none}
 }
+@media (max-width:400px){
+  .ibtn{width:32px;height:32px}
+  .folder{flex-wrap:wrap;gap:3px}
+  .slot{padding:0 3px;font-size:10px}
+  .card.over .stats{display:none}
+}
+@media (max-height:420px){
+  .quiz{top:6px;padding:6px 10px}
+  .quiz-q{font-size:14px;margin-bottom:3px}
+}
+@media (pointer:coarse){.card{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(14,16,48,.92)}}
 @media (max-height:470px){
   .otips{display:none}
   .folder{display:none}

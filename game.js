@@ -46,7 +46,15 @@
   const CONTENT = window.SR_CONTENT;
   const LV = CONTENT.levels;
   const LV_ORDER = CONTENT.order;
-  const SITE = (params.get('site') || 'https://scholarships-site-drf.pages.dev').replace(/\/$/, '');
+  const SITE_DEFAULT = 'https://scholarships-site-drf.pages.dev';
+  const SITE_HOSTS = ['scholarships-site-drf.pages.dev'];   // add the real domain here once it is booked
+  const SITE = (() => {
+    try {
+      const u = new URL(params.get('site') || SITE_DEFAULT);
+      if (u.protocol === 'https:' && SITE_HOSTS.indexOf(u.hostname) >= 0) return u.origin;
+    } catch (e) { /* fall back */ }
+    return SITE_DEFAULT;
+  })();
   const AUTOSTART = params.get('autostart') === '1';
 
   // ---------------------------------------------------------------- text
@@ -56,7 +64,7 @@
       title: 'Scholar Run',
       tagline: 'Run from your first application to graduation day.',
       howto: 'Collect the right cards for each application paper, dodge the wrong ones, and jump or stay low to answer. Watch out for the paperwork piles!',
-      lgDanger: 'Avoid', lgCoin: 'Collect', lgShield: 'Saves you once',
+      lgDanger: 'Avoid', lgCoin: 'Coins', lgShield: 'Saves you once', lgCard: 'Right card', lgBad: 'Mistake', go: 'Go!',
       startCta: COARSE ? 'Tap to run' : 'Press Space or tap to run',
       bestShort: 'Best',
       bestLine: 'Your best: {n}',
@@ -69,7 +77,7 @@
       s_home: 'Home', s_ielts: 'IELTS', s_offer: 'Offer letter', s_visa: 'Visa', s_landed: 'Landing',
       s_exams: 'Exams', s_grad: 'Graduation', deg2: 'Master’s', deg3: 'PhD', deg4: 'Professor',
       nextShort: 'Next: {name} · {m} m', copyFail: 'Copy the link from the address bar',
-      s_lv_ielts: 'IELTS', s_lv_ps: 'Personal statement', s_lv_lor: 'Recommendations', s_lv_papers: 'Papers', s_lv_submit: 'Submit',
+      s_lv_ielts: 'IELTS', s_lv_ps: 'Personal statement', s_lv_lor: 'Recommendations', s_lv_papers: 'Documents', s_lv_submit: 'Submit',
       lvFirst: '{e} First paper: {name}', lvToast: '{e} Next paper: {name}', deadline: '⏰ Deadline · {m} m',
       offerLate: 'Late! The next round took you. Don’t be late again', jumpFor: 'Jump', stayFor: 'Stay low',
       correct: 'Right! +50 and a shield', correctNoShield: 'Right! +50', wrongAns: 'Not quite.', folderLbl: 'Your application',
@@ -77,7 +85,7 @@
       phew: 'Phew!', saved: 'Saved!', shield: 'Scholarship shield!', stayLow: 'Stay low!',
       stDist: 'meters', stCoins: 'coins', stReached: 'reached',
       newBest: 'New best!', shortOf: '{n} short of your best',
-      again: 'Run again', share: 'Share', againHint: COARSE ? 'or tap anywhere' : 'or press Space',
+      again: 'Run again', share: 'Share', againHint: COARSE ? '' : 'or press Space',
       paused: 'Paused', resume: COARSE ? 'Tap to continue' : 'Press Space to continue',
       madeBy: 'A tiny game by Emonovo',
       shareText: 'I scored {n} in Scholar Run, reached {r} and completed {f} of 5 application papers. Can you beat me?',
@@ -96,7 +104,7 @@
       title: 'رحلة المنحة',
       tagline: 'اجري من أول ورقة تقديم لحد يوم التخرج',
       howto: 'لم الكروت الصح لكل ورقة في التقديم، وابعد عن الغلط، واقفز أو خليك تحت عشان تجاوب. وخلي بالك من كوم الورق!',
-      lgDanger: 'ابعد عنه', lgCoin: 'لمّه', lgShield: 'بيحميك مرة',
+      lgDanger: 'ابعد عنه', lgCoin: 'عملات', lgShield: 'بيحميك مرة', lgCard: 'كارت صح', lgBad: 'غلطة', go: 'يلا!',
       startCta: COARSE ? 'المس الشاشة وابدأ' : 'دوس مسافة أو المس الشاشة',
       bestShort: 'أحسن نتيجة',
       bestLine: 'أحسن نتيجة ليك: {n}',
@@ -109,15 +117,15 @@
       s_home: 'البيت', s_ielts: 'الآيلتس', s_offer: 'القبول', s_visa: 'الفيزا', s_landed: 'الوصول',
       s_exams: 'الامتحانات', s_grad: 'التخرج', deg2: 'الماجستير', deg3: 'الدكتوراه', deg4: 'البروفيسور',
       nextShort: 'الجاي: {name} · {m} متر', copyFail: 'انسخ اللينك من شريط العنوان',
-      s_lv_ielts: 'الآيلتس', s_lv_ps: 'خطاب الدافع', s_lv_lor: 'خطابات التوصية', s_lv_papers: 'الأوراق', s_lv_submit: 'التقديم',
+      s_lv_ielts: 'الآيلتس', s_lv_ps: 'خطاب الدافع', s_lv_lor: 'خطابات التوصية', s_lv_papers: 'المستندات', s_lv_submit: 'التقديم',
       lvFirst: '{e} أول ورقة: {name}', lvToast: '{e} الورقة الجاية: {name}', deadline: '⏰ الديدلاين · {m} متر',
       offerLate: 'اتأخرت! بس الدورة اللي بعدها قبلتك، متتأخرش تاني', jumpFor: 'اقفز', stayFor: 'خليك تحت',
-      correct: 'صح! +50 ودرع حماية', correctNoShield: 'صح! +50', wrongAns: 'مش بالظبط.', folderLbl: 'ملف التقديم بتاعك',
+      correct: 'صح! \u200E+50 ودرع حماية', correctNoShield: 'صح! \u200E+50', wrongAns: 'مش بالظبط.', folderLbl: 'ملف التقديم بتاعك',
       tipNext: 'افتكر المرة الجاية · {name}', readGuide: 'اقرا الدليل كامل', guidesAll: 'كل أدلة التقديم',
       phew: 'فلتت!', saved: 'الدرع نجّاك!', shield: 'درع المنحة!', stayLow: 'خليك تحت!',
       stDist: 'متر', stCoins: 'عملة', stReached: 'وصلت لحد',
       newBest: 'رقم قياسي جديد!', shortOf: 'فاضلك {n} وتكسر رقمك',
-      again: 'جري تاني', share: 'شارك', againHint: COARSE ? 'أو المس أي مكان' : 'أو دوس مسافة',
+      again: 'جري تاني', share: 'شارك', againHint: COARSE ? '' : 'أو دوس مسافة',
       paused: 'استراحة', resume: COARSE ? 'المس الشاشة وكمل' : 'دوس مسافة وكمل',
       madeBy: 'لعبة صغيرة من Emonovo',
       shareText: 'جبت {n} نقطة في رحلة المنحة، ووصلت لمرحلة {r}، وكملت {f} من 5 ورق تقديم. تقدر تغلبني؟',
@@ -440,7 +448,7 @@
   let dist, prevDist, speed, runTime;
   let py, prevPy, vy, onGround, coyote, jumpBuf, jumpAge, cutDone, squash;
   let mode, lap, msIdx, lastReachedKey;
-  let lvState, itemPlan, gates, timeScale = 1, tsTarget = 1, curLvl, bonus, lastWrongLvl, diedLvl;
+  let lvState, itemPlan, gates, timeScale = 1, tsTarget = 1, curLvl, bonus, lastWrongLvl, diedLvl, runPapers, prevFolder;
   let coins, phews, hasShield, invulnT;
   let obstacles, pickups, particles, floats, fireworks;
   let nextSpawnX, prevEnd, pendingKind, nextShieldM, shownStayLow;
@@ -455,7 +463,7 @@
     py = prevPy = GROUND; vy = 0; onGround = true; coyote = 0; jumpBuf = 0; jumpAge = 0; cutDone = true; squash = 0;
     mode = 'run'; lap = 0; msIdx = 0; lastReachedKey = 'home';
     lvState = newFolder(); itemPlan = buildPlan(0); gates = buildGates(0); timeScale = tsTarget = 1;
-    curLvl = null; bonus = 0; lastWrongLvl = null; diedLvl = null; hideQuiz(true); clearToasts();
+    curLvl = null; bonus = 0; lastWrongLvl = null; diedLvl = null; runPapers = 0; prevFolder = null; hideQuiz(true); clearToasts();
     coins = 0; phews = 0; hasShield = false; invulnT = 0;
     obstacles = []; pickups = []; particles = []; floats = []; fireworks = [];
     nextSpawnX = 0; prevEnd = 0; pendingKind = 'small'; nextShieldM = rand(95, 140); shownStayLow = 0;
@@ -504,6 +512,7 @@
     if (got >= total && st.bad === 0 && st.gate !== -1) { st.stamp = 'gold'; bonus += 30; }
     else if (got > 0 && got >= Math.ceil(total / 2) && st.bad <= 1) st.stamp = 'silver';
     else st.stamp = 'weak';
+    if (st.stamp !== 'weak') runPapers++;
     updateFolder(k);
   }
   const papersDone = () => LV_ORDER.filter((k) => lvState[k].stamp === 'gold' || lvState[k].stamp === 'silver').length;
@@ -511,17 +520,21 @@
   // question rotation, remembered between runs
   let qStats = {};
   try { qStats = JSON.parse(store.get('sr_qs', '{}')) || {}; } catch (e) { qStats = {}; }
-  let lastQ = '';
   function pickQuestion(k) {
     const pool = LV[k].questions || [];
     if (!pool.length) return null;
-    const notLast = pool.filter((q) => q.id !== lastQ);
-    const cand = notLast.length ? notLast : pool;
+    const last = qStats['_last_' + k];
+    const asked = (q) => (qStats[q.id] ? qStats[q.id].r + qStats[q.id].w : 0);
+    const cand = pool.length > 1 ? pool.filter((q) => q.id !== last) : pool;
     const unseen = cand.filter((q) => !qStats[q.id]);
     const missed = cand.filter((q) => qStats[q.id] && qStats[q.id].w > qStats[q.id].r);
-    const from = unseen.length ? unseen : missed.length ? missed : cand;
+    let from = unseen.length ? unseen : missed.length ? missed : null;
+    if (!from) { const lo = Math.min(...cand.map(asked)); from = cand.filter((q) => asked(q) === lo); }
     const q = from[(Math.random() * from.length) | 0];
-    lastQ = q.id;
+    qStats['_last_' + k] = q.id;
+    store.set('sr_qs', JSON.stringify(qStats));
+    // the right answer is not always in the same place
+    if (Math.random() < 0.5) return Object.assign({}, q, { hi: q.lo, lo: q.hi, ok: q.ok === 'hi' ? 'lo' : 'hi' });
     return q;
   }
   function recordQ(q, ok) {
@@ -539,18 +552,20 @@
     $('quizHi').textContent = q.hi[lang] || q.hi.en;
     $('quizLo').textContent = q.lo[lang] || q.lo.en;
     $('quizRes').textContent = '';
+    const oh = document.querySelector('.opt.hi'); if (oh) oh.classList.toggle('picked', !!g.jumped);
     const el = $('quiz');
     el.className = 'quiz';
     el.style.setProperty('--lv', LV[g.lvl].color);
-    stage.classList.add('quizzing');
+    stage.classList.add('quizzing', 'asking');
     clearTimeout(quizTimer);
   }
   function hideQuiz(now) {
     clearTimeout(quizTimer);
     const el = $('quiz');
     if (!el) return;
-    if (now) { el.className = 'quiz hidden'; stage.classList.remove('quizzing'); return; }
-    quizTimer = setTimeout(() => { el.className = 'quiz hidden'; stage.classList.remove('quizzing'); }, 2600);
+    const done = () => { el.className = 'quiz hidden'; stage.classList.remove('quizzing', 'asking'); const tEl = $('toast'); if (tEl) tEl.style.top = ''; };
+    if (now) { done(); return; }
+    quizTimer = setTimeout(done, 2600);
   }
   function updateGates() {
     const g = gates.find((x) => !x.done);
@@ -561,11 +576,12 @@
       if (!g.q) { g.done = true; return; }
     }
     if (g.q && !g.active && ahead < 300 * Math.max(0.85, narrow)) {
-      g.active = true; activeGate = g; tsTarget = 0.38;
+      g.active = true; activeGate = g;
+      tsTarget = clamp(ahead / (speed * 2.6), 0.16, 0.38);
       showQuiz(g);
     }
     if (g.active && ahead <= 0) {
-      const choice = (GROUND - py) > 40 ? 'hi' : 'lo';
+      const choice = (g.jumped || (GROUND - py) > 40) ? 'hi' : 'lo';
       const ok = choice === g.q.ok;
       g.done = true; g.active = false; g.choice = choice; g.ok = ok; tsTarget = 1;
       activeGate = null;
@@ -579,7 +595,7 @@
         burst(dist + 14, py - 30, 24, ['#3ad07a', '#ffd23f', '#ffffff'], 140, 120, 3, 0.7);
         floatText(dist + 14, py - 50, '+50', '#3ad07a');
         el.className = 'quiz done ok';
-        $('quizRes').textContent = '✓ ' + (gaveShield ? t('correct') : t('correctNoShield')) + ' ' + (g.q.why[lang] || g.q.why.en);
+        $('quizRes').textContent = '✓ ' + (gaveShield ? t('correct') : t('correctNoShield')) + (lang === 'ar' ? ' · ' : '. ') + (g.q.why[lang] || g.q.why.en);
       } else {
         st.gate = -1; lastWrongLvl = g.lvl;
         sfx.wrong(); shake(3, 0.2);
@@ -587,6 +603,9 @@
         $('quizRes').textContent = '✗ ' + t('wrongAns') + ' ' + (g.q.why[lang] || g.q.why.en);
       }
       updateFolder(g.lvl);
+      // while the result is shown the lane is busy again: put toasts right under the result card
+      stage.classList.remove('asking');
+      $('toast').style.top = (el.offsetTop + el.offsetHeight + 8) + 'px';
       hideQuiz(false);
     }
   }
@@ -605,7 +624,7 @@
   }
   function gateZone(x) {
     const m = x / U;
-    for (const g of gates) if (!g.done && m > g.m - 10 && m < g.m + 5) return g;
+    for (const g of gates) if (!g.done && m > g.m - 10 && m < g.m + 10) return g;
     return null;
   }
   function addCoin(x, y) { pickups.push({ type: 'coin', x, y, taken: false }); }
@@ -656,7 +675,7 @@
         continue;
       }
       const gz = gateZone(nextSpawnX) || gateZone(nextSpawnX + 60);
-      if (gz) { nextSpawnX = prevEnd = Math.max(nextSpawnX, (gz.m + 5) * U + 1); continue; }
+      if (gz) { nextSpawnX = prevEnd = Math.max(nextSpawnX, (gz.m + 10) * U + 1); continue; }
       if (inNoSpawn(nextSpawnX) || inNoSpawn(nextSpawnX + 60)) {
         const m = nextSpawnX / U;
         let base = Math.floor(m / LAP_M) * LAP_M;
@@ -791,7 +810,7 @@
     let lm = lapMeters();
     if (lm >= LAP_M) {
       lap++; msIdx = 0; lm = lapMeters();
-      lvState = newFolder(); curLvl = null; updateFolder();
+      prevFolder = lvState; lvState = newFolder(); curLvl = null; updateFolder();
       setStage('home'); sfx.milestone(); toast(lapName(lap)); lastReachedKey = 'lap' + lap;
     }
     while (msIdx < MILESTONES.length && lm >= MILESTONES[msIdx].m) {
@@ -971,7 +990,7 @@
   function start() {
     audio.unlock();
     state = 'running';
-    nextSpawnX = dist + 270 * narrow * 1.7; prevEnd = dist;
+    nextSpawnX = dist + 270 * narrow * 2; prevEnd = dist;
     for (let i = 0; i < 4; i++) addCoin(dist + 140 + i * 22, GROUND - 16);
     $('startCard').classList.add('hidden');
     $('overCard').classList.add('hidden');
@@ -984,6 +1003,7 @@
 
   function gameOver() {
     state = 'over';
+    clearToasts();
     overAt = performance.now();
     const s = score();
     const prevBest = best;
@@ -1008,8 +1028,8 @@
     renderOverFolder();
   }
   function tipLevel() {
-    if (diedLvl) return diedLvl;
     if (lastWrongLvl) return lastWrongLvl;
+    if (diedLvl) return diedLvl;
     const weak = LV_ORDER.find((k) => lvState[k].stamp && lvState[k].stamp !== 'gold');
     return weak || 'ps';
   }
@@ -1019,8 +1039,9 @@
   function renderOverFolder() {
     const f = $('overFolder');
     f.innerHTML = '';
+    const folder = (prevFolder && !LV_ORDER.some((k) => lvState[k].stamp)) ? prevFolder : lvState;
     for (const k of LV_ORDER) {
-      const st = lvState[k];
+      const st = folder[k];
       const sp = document.createElement('span');
       sp.className = 'oslot ' + (st.stamp || (k === curLvl ? 'cur' : 'none'));
       sp.textContent = LV[k].emoji;
@@ -1056,8 +1077,11 @@
     audio.unlock();
     if (state === 'ready') { start(); input.down = true; return; }
     if (state === 'paused') { resume(); return; }
-    if (state === 'over') { if (performance.now() - overAt > 400) { restart(); input.down = true; } return; }
-    if (state === 'running') { input.down = true; jumpBuf = BUFFER; }
+    if (state === 'over') { if (performance.now() - overAt > 900) { restart(); input.down = true; } return; }
+    if (state === 'running') {
+      input.down = true; jumpBuf = BUFFER;
+      if (activeGate && !activeGate.done && !activeGate.jumped) { activeGate.jumped = true; const o = document.querySelector('.opt.hi'); if (o) o.classList.add('picked'); }
+    }
   }
   function release() { input.down = false; }
 
@@ -1102,7 +1126,7 @@
   stage.addEventListener('lostpointercapture', endPointer);
   stage.addEventListener('click', (e) => {
     audio.unlock();
-    if (e.target.closest && e.target.closest('button,a')) return;
+    if (e.target.closest && e.target.closest('button,a,#overCard')) return;
     if (state === 'ready' || state === 'paused' || state === 'over') {
       try { stage.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
       press();
@@ -1132,8 +1156,8 @@
   });
   $('btnAgain').addEventListener('click', () => { if (performance.now() - overAt > 400) restart(); stage.focus({ preventScroll: true }); });
   $('btnShare').addEventListener('click', async () => {
-    const url = location.origin + location.pathname;
-    const text = t('shareText', { n: fmt(lastOver ? lastOver.s : 0), r: reachedLabel(), f: papersDone() });
+    const url = EMBED ? SITE + (lang === 'en' ? '/en' : '') + '/play/' : location.origin + location.pathname;
+    const text = t('shareText', { n: fmt(lastOver ? lastOver.s : 0), r: reachedLabel(), f: Math.min(5, lap > 0 ? runPapers : papersDone()) });
     stage.focus({ preventScroll: true });
     try {
       if (navigator.share) { await navigator.share({ title: t('title'), text, url }); return; }
@@ -1465,6 +1489,7 @@
 
     // floating texts
     ctx.font = '800 13px "Baloo Bhaijaan 2", system-ui, sans-serif';
+    try { ctx.direction = 'ltr'; } catch (e) { /* older browsers */ }
     for (const f of floats) {
       ctx.globalAlpha = clamp(f.life / f.max * 1.5, 0, 1);
       ctx.lineWidth = 3; ctx.strokeStyle = '#141833'; ctx.fillStyle = f.color;
@@ -1627,7 +1652,19 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastHud = ''; updateHud(true); });
   updateFolder();
   requestAnimationFrame((n) => { lastFrame = n; requestAnimationFrame(frame); });
-  if (AUTOSTART) setTimeout(() => { if (state === 'ready') start(); }, 500);
+  if (AUTOSTART) {
+    // one tap on the host page poster: short countdown, then run
+    $('startCard').classList.add('hidden');
+    const cEl = $('count'), steps = ['3', '2', '1', t('go')];
+    let i = 0;
+    const tick = () => {
+      if (state !== 'ready') { cEl.classList.add('hidden'); return; }
+      if (i >= steps.length) { cEl.classList.add('hidden'); start(); return; }
+      cEl.textContent = steps[i++]; cEl.classList.remove('hidden');
+      setTimeout(tick, i === steps.length ? 450 : 650);
+    };
+    setTimeout(tick, 250);
+  }
 
   // tiny hook for automated tests only
   if (params.has('test')) window.__scholarRun = { get state() { return state; }, get dist() { return dist; }, get score() { return score(); }, get stage() { return stageKey; }, get mode() { return mode; }, get coins() { return coins; }, get obstacles() { return obstacles; }, get py() { return py; }, get lap() { return lap; }, get pickups() { return pickups; }, get hasShield() { return hasShield; }, get gates() { return gates; }, get folder() { return lvState; }, get ts() { return timeScale; } };

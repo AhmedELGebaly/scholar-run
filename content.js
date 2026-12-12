@@ -78,7 +78,7 @@ window.SR_CONTENT = {
     papers: {
       color: '#5aa9ff', emoji: '📄', guide: null,
       range: [220, 290], gate: null,
-      name: { en: 'Papers', ar: 'الأوراق' },
+      name: { en: 'Documents', ar: 'المستندات' },
       tips: {
         en: ['Read the official list of required documents for each program.', 'Prepare them in the format and language they ask for.', 'Double check names and dates, and that nothing is missing.'],
         ar: ['اقرا قايمة الأوراق المطلوبة من الموقع الرسمي لكل برنامج', 'جهزها بالشكل واللغة اللي هما طالبينها', 'راجع الأسماء والتواريخ وإن مفيش حاجة ناقصة'],
